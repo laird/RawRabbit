@@ -14,18 +14,15 @@ namespace RawRabbit.Enrichers.MessagePack
 
 		public MessagePackSerializerWorker(MessagePackFormat format)
 		{
-			Type tp;
-
-			if (format == MessagePackFormat.LZ4Compression)
-				tp = typeof(LZ4MessagePackSerializer);
-			else
-				tp = typeof(MessagePackSerializer);
+			// In MessagePack v2, LZ4MessagePackSerializer was removed
+			// Use MessagePackSerializer with options instead
+			var tp = typeof(MessagePackSerializer);
 
 			_deserializeType = tp
-				.GetMethod(nameof(MessagePackSerializer.Deserialize), new[] { typeof(byte[]) });
+				.GetMethod(nameof(MessagePackSerializer.Deserialize), new[] { typeof(byte[]), typeof(MessagePackSerializerOptions) });
 			_serializeType = tp
 				.GetMethods()
-				.FirstOrDefault(s => s.Name == nameof(MessagePackSerializer.Serialize) && s.ReturnType == typeof(byte[]));
+				.FirstOrDefault(s => s.Name == nameof(MessagePackSerializer.Serialize) && s.ReturnType == typeof(byte[]) && s.GetParameters().Length == 2);
 		}
 
 		public byte[] Serialize(object obj)
@@ -35,18 +32,18 @@ namespace RawRabbit.Enrichers.MessagePack
 
 			return (byte[])_serializeType
 				.MakeGenericMethod(obj.GetType())
-				.Invoke(null, new[] { obj });
+				.Invoke(null, new[] { obj, MessagePackSerializerOptions.Standard });
 		}
 
 		public object Deserialize(Type type, byte[] bytes)
 		{
 			return _deserializeType.MakeGenericMethod(type)
-				.Invoke(null, new object[] { bytes });
+				.Invoke(null, new object[] { bytes, MessagePackSerializerOptions.Standard });
 		}
 
 		public TType Deserialize<TType>(byte[] bytes)
 		{
-			return MessagePackSerializer.Deserialize<TType>(bytes);
+			return MessagePackSerializer.Deserialize<TType>(bytes, MessagePackSerializerOptions.Standard);
 		}
 	}
 }

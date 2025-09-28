@@ -23,7 +23,7 @@ namespace RawRabbit.AspNet.Sample
 	{
 		private readonly string _rootPath;
 
-		public Startup(IHostingEnvironment env)
+		public Startup(IWebHostEnvironment env)
 		{
 			_rootPath = env.ContentRootPath;
 			var builder = new ConfigurationBuilder()
@@ -56,21 +56,24 @@ namespace RawRabbit.AspNet.Sample
 				.AddMvc();
 		}
 
-		public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+		public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
 		{
 			Log.Logger = GetConfiguredSerilogger();
 			loggerFactory
-				.AddSerilog()
-				.AddConsole(Configuration.GetSection("Logging"));
+				.AddSerilog();
 
-			app.UseMvc();
+			app.UseRouting();
+			app.UseEndpoints(endpoints =>
+			{
+				endpoints.MapControllers();
+			});
 		}
 
 		private ILogger GetConfiguredSerilogger()
 		{
 			return new LoggerConfiguration()
 				.WriteTo.File($"{_rootPath}/Logs/serilog.log", LogEventLevel.Debug)
-				.WriteTo.LiterateConsole()
+				.WriteTo.Console()
 				.CreateLogger();
 		}
 
