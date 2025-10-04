@@ -6,7 +6,7 @@ namespace RawRabbit.Enrichers.HttpContext
 	{
 		public const string HttpContext = "HttpContext";
 
-#if NETSTANDARD1_6
+#if NET9_0 || NET8_0 || NET7_0 || NET6_0 || NET5_0 || NETCOREAPP3_1 || NETCOREAPP3_0 || NETCOREAPP2_2 || NETCOREAPP2_1 || NETCOREAPP2_0 || NETSTANDARD2_1 || NETSTANDARD2_0 || NETSTANDARD1_6
 		public static IPipeContext UseHttpContext(this IPipeContext pipeContext, Microsoft.AspNetCore.Http.HttpContext httpContext)
 		{
 			pipeContext.Properties.AddOrReplace(HttpContext, httpContext);

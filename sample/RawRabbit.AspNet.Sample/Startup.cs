@@ -2,6 +2,7 @@
 using System.Linq;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,7 +24,7 @@ namespace RawRabbit.AspNet.Sample
 	{
 		private readonly string _rootPath;
 
-		public Startup(IHostingEnvironment env)
+		public Startup(IWebHostEnvironment env)
 		{
 			_rootPath = env.ContentRootPath;
 			var builder = new ConfigurationBuilder()
@@ -56,12 +57,12 @@ namespace RawRabbit.AspNet.Sample
 				.AddMvc();
 		}
 
-		public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+		public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
 		{
 			Log.Logger = GetConfiguredSerilogger();
 			loggerFactory
 				.AddSerilog()
-				.AddConsole(Configuration.GetSection("Logging"));
+				.AddSerilog();
 
 			app.UseMvc();
 		}
